@@ -97,6 +97,25 @@ class HarnessChecks(unittest.TestCase):
                 fits = self.titled(findings, "Instruction conflicts with the claude profile")
                 self.assertEqual([f["severity"] for f in fits], [severity])
 
+    def test_sonnet_haiku_5_5_phrases(self) -> None:
+        cases = {
+            "Read CLAUDE.md first, then start.": "Minor",
+            "Answer in at most 15 lines.": "Nit",
+            "No máximo 15 linhas por relatório.": "Nit",
+            "Only use tools when strictly necessary.": "Minor",
+            "Hold all findings for the final response.": "Minor",
+        }
+        for line, severity in cases.items():
+            with self.subTest(line=line):
+                findings = self.audit("phrase", skill("phrase", line + "\n"))
+                fits = self.titled(findings, "Instruction conflicts with the claude profile")
+                self.assertEqual([f["severity"] for f in fits], [severity])
+
+    def test_claude_md_already_loaded_is_the_fix_not_the_problem(self) -> None:
+        body = "CLAUDE.md is already in your context; do not read it again.\nReport the verdict and the failing lines.\n"
+        findings = self.audit("loaded", skill("loaded", body))
+        self.assertFalse(self.titled(findings, "Instruction conflicts with the claude profile"))
+
     def test_a_fresh_reviewer_is_not_over_verification(self) -> None:
         findings = self.audit("review", skill("review", "Use a subagent to review the diff against SPEC.md.\n"))
         self.assertFalse(self.titled(findings, "Instruction conflicts with the claude profile"))

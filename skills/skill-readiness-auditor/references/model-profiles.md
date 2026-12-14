@@ -66,7 +66,7 @@ condition. Family-specific preferences are not defects here.
 
 ## 5. `claude`
 
-Sources, read 2026-11-17:
+Sources, read 2026-11-17, except the two pages for Sonnet 5.5 and Haiku 5.5, read 2026-12-14:
 
 - Prompting best practices (current models) —
   https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
@@ -74,6 +74,10 @@ Sources, read 2026-11-17:
   https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2
 - Prompting Claude Opus 5.5 —
   https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5
+- Prompting Claude Sonnet 5.5 —
+  https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5
+- Prompting Claude Haiku 5.5 —
+  https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5
 - Prompting Claude Opus 5 and Sonnet 5 (still the base for those models) —
   https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5
 - Best practices for Claude Code —
@@ -82,9 +86,6 @@ Sources, read 2026-11-17:
   https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices
 - Lydia Hallie (Anthropic), "Rethinking Claude Code best practices", AI
   Engineer, 2026-11-12 — https://www.youtube.com/watch?v=vlfCjWuv4es
-
-The pages for Sonnet 5.5 and Haiku 5.5 were not read for this profile; a rule
-specific to those models is out of scope until they are.
 
 What changed from the models most skills were first written for, and what the
 audit reports:
@@ -100,6 +101,10 @@ audit reports:
 | `answer without deliberating`, `do not think` | Thinking is always on in Opus 5.5; on Fable 5.2 the line did not stop thinking at medium effort and above | Prompting Opus 5.5; Prompting Fable 5.2 | Minor | Remove; lower `effort:` |
 | `always spawn subagents`, `delegate every …` | Fable 5.2 delegates readily when prompts invite it; subagents can be most of a session's cost | Prompting Fable 5.2, "Set expectations for subagents" | Minor | When delegation is worth it, and how to brief the subagent |
 | `only report high-severity`, `be conservative`, `don't nitpick` | Sonnet 5 and Opus 5 follow the filter literally and drop real findings | Prompting Opus 5 / Sonnet 5 | Minor | A concrete bar: report what could cause incorrect behaviour; skip style |
+| `read CLAUDE.md first` | Claude Code loads CLAUDE.md into the context at session start; the line spends a tool call on text already there | Claude Code best practices (CLAUDE.md is loaded every session) | Minor | "CLAUDE.md is already in your context"; name the section that applies |
+| `at most 15 lines`, `no more than 200 words` (a hard length cap) | Length caps are followed to the letter; a report cut to N lines drops the line the next decision needed | Prompting Fable 5.2 (writing-style limits); Sonnet 5.5 page, "Steer initiative and scope" | Nit | What the reader needs: the verdict, the failing lines, the path to the evidence |
+| `only use tools when strictly necessary`, `minimize tool calls`, `search for any factual question` | Sonnet 5.5 answers from training knowledge when a search would catch changed details; a blanket "search always" makes Haiku 5.5 search half the prompts that needed none | Prompting Sonnet 5.5, "Tool use in chat and knowledge work"; Prompting Haiku 5.5, "Accurate search results" | Minor | Name the facts that go stale and say to search for those; give today's date |
+| `hold all findings for the final response` | Sonnet 5.5 writes notes between tool calls; the page asks to remove this line | Prompting Sonnet 5.5, "User-facing progress updates" | Minor | Say where updates are wanted |
 | A line that opens with `Never` and gives no scope or reason | Fable 5.2 treats "never" as absolute and may hold routine work | Prompting Fable 5.2, "Keep caution from piling up" | Nit | The reason and the exception, or an approval rule ("ask before deleting files") |
 
 No longer reported:
@@ -112,6 +117,18 @@ No longer reported:
   a person is watching.
 
 Also from these pages, reviewed semantically (no mechanical detector):
+
+- **Effort is the control on Sonnet 5.5 and Haiku 5.5** (`effort:`, not prose).
+  At `low` and `medium` they sometimes stop to check in before a long task is
+  done, or report a change as done without running a check. The fix the pages
+  give is a higher effort or one paragraph: keep working until everything
+  asked is done; run a real check that exercises the change before reporting
+  it done. A skill for a `model: sonnet` or `haiku` that runs at low effort
+  and lacks both is worth a Nit.
+- **Which model runs a step** is a choice of the project, not of the model
+  page: Sonnet 5.5's page says that for the hardest long-horizon work an Opus
+  model is the better choice. A skill or agent that routes hard work to Sonnet
+  should say when to hand it to Opus.
 
 - **Only what Claude cannot see.** "The `CLAUDE.md` rule applies to skills
   too: only write down what Claude can't find on its own." Stack, file layout

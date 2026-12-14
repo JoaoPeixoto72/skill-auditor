@@ -116,7 +116,7 @@ BASH_COMMAND_RE = re.compile(
 
 # (pattern, operational effect, severity, replacement). Sources, dated, in
 # references/model-profiles.md: Anthropic's prompting pages for current Claude
-# models (Fable 5.2, Opus 5.5, Opus 5, Sonnet 5) and Claude Code's best
+# models (Fable 5.2, Opus 5.5, Opus 5, Sonnet 5, Sonnet 5.5, Haiku 5.5) and Claude Code's best
 # practices. All-caps emphasis is counted per file by EMPHASIS_RE instead, so
 # fifty `MUST`s are one finding, not fifty.
 PROFILE_PHRASES = {
@@ -178,8 +178,8 @@ PROFILE_PHRASES = {
                 r"\bthink\s+out\s+loud\b|\bmostra\s+(?:o\s+)?(?:teu\s+|todo\s+o\s+)?racioc[íi]nio\b",
                 re.I,
             ),
-            "Opus 5.5 and Fable 5.2 can decline a request that pushes the model to reproduce its "
-            "reasoning in the response (refusal category reasoning_extraction)",
+            "Opus 5.5, Sonnet 5.5, Haiku 5.5 and Fable 5.2 can decline a request that pushes the model "
+            "to reproduce its reasoning in the response (refusal category reasoning_extraction)",
             "Major",
             "Ask for a short explanation of the answer or a summary of the actions taken; read the "
             "reasoning from summarized thinking blocks.",
@@ -212,10 +212,57 @@ PROFILE_PHRASES = {
                 r"\b(?:do\s+not|don'?t)\s+(?:think|reason|deliberate)\b|\bwithout\s+(?:thinking|deliberating)\b",
                 re.I,
             ),
-            "thinking is always on in Opus 5.5, and on Fable 5.2 such a line did not stop thinking at "
-            "medium effort and above",
+            "thinking is always on in Opus 5.5; on Fable 5.2 and Haiku 5.5 such a line did not stop "
+            "thinking, and on Sonnet 5.5 with thinking off it makes the model write internal XML tags "
+            "in its visible output",
             "Minor",
             "Remove it; lower `effort:` instead.",
+        ),
+        (
+            re.compile(
+                r"\bread\s+(?:the\s+)?(?:project'?s\s+)?CLAUDE\.md\s+(?:first|before)\b|"
+                r"\bl[êe]\s+(?:primeiro\s+)?o\s+CLAUDE\.md\s+(?:primeiro|antes)\b",
+                re.I,
+            ),
+            "Claude Code loads CLAUDE.md into the context at the start of the session; a line that sends "
+            "the model to read it again spends a tool call and context on text it already has",
+            "Minor",
+            "Say 'CLAUDE.md is already in your context' and name only the section that applies.",
+        ),
+        (
+            re.compile(
+                r"\b(?:at\s+most|no\s+more\s+than|maximum\s+of|max\.?)\s+\d+\s+(?:lines|words|sentences)\b|"
+                r"\bno\s+m[áa]ximo\s+\d+\s+(?:linhas|palavras|frases)\b",
+                re.I,
+            ),
+            "current models follow a length cap to the letter (on Fable 5.2 a words-per-sentence limit "
+            "turns prose choppy); a report cut to N lines drops the line the next decision needed",
+            "Nit",
+            "Say what the reader needs ('the verdict, the failing lines and the path to the evidence') "
+            "and let the length follow.",
+        ),
+        (
+            re.compile(
+                r"\bonly\s+use\s+(?:tools|the\s+search\s+tool)\s+when\s+(?:strictly\s+)?necessary\b|"
+                r"\bminimi[sz]e\s+(?:the\s+number\s+of\s+)?(?:tool|search)\s+calls\b|"
+                r"\bsearch\s+for\s+any\s+(?:present-day\s+)?factual\s+question\b",
+                re.I,
+            ),
+            "Sonnet 5.5 answers from training knowledge when a search would catch details that "
+            "changed; a blanket 'search always' makes Haiku 5.5 search half the prompts that needed none",
+            "Minor",
+            "Name the facts that go stale (versions, prices, rules, office holders) and say to search "
+            "for those; give today's date.",
+        ),
+        (
+            re.compile(
+                r"\bhold\s+(?:all\s+)?(?:your\s+)?(?:findings|notes|updates)\s+(?:for|until)\s+the\s+final\b",
+                re.I,
+            ),
+            "Sonnet 5.5 writes short notes between tool calls; the page asks to remove 'hold all "
+            "findings for the final response' and to say instead where updates are wanted",
+            "Minor",
+            "Say at which points an update is wanted (before the first tool call, a recap at the end).",
         ),
     ],
 }
