@@ -31,15 +31,17 @@ One concern per owner, and each verdict comes from its own evidence.
 - Local resources resolve, including a sibling skill's (`../other/scripts/x`)
   and `${CLAUDE_SKILL_DIR}/…`; references one level deep; long references
   with a contents list; no dated instructions.
-- **Model fit** for current Claude models (Opus 5.5, Fable 5.2 and the 5
+- **Model fit** for current Claude models (Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2 and the 5
   family), from Anthropic's published pages (`references/model-profiles.md`,
-  read 2026-11-17), checked in `SKILL.md`, `POLICY.md` and every reference the
+  read 2026-11-17 and 2026-12-14), checked in `SKILL.md`, `POLICY.md` and every reference the
   model is sent to: all-caps `IMPORTANT`/`NEVER`/`MUST` (one finding per file),
   "if in doubt, use X", re-checks with no criterion, `think hard` and
   `be thorough` (effort is the control), `don't be lazy`/`keep going until`,
   requests to write out the reasoning (declined as `reasoning_extraction` on
-  Opus 5.5 and Fable 5.2), standing orders to delegate, and bare "Never" lines
-  that Fable 5.2 reads as absolute. The profile is picked from `model:` or from
+  Opus 5.5 and Fable 5.2), standing orders to delegate, bare "Never" lines
+  that Fable 5.2 reads as absolute, "read CLAUDE.md first" (it is already in
+  the context), hard line caps on reports, and blanket "minimize tool calls"
+  or "search everything" lines. The profile is picked from `model:` or from
   the host (`.claude/`).
 - **Model or harness** — the test from Anthropic's talk *Rethinking Claude
   Code best practices*: if Claude gets this wrong once, can you take it back?
@@ -49,6 +51,11 @@ One concern per owner, and each verdict comes from its own evidence.
   1 (Claude Code treats that as non-blocking — exit 2 blocks); a `prompt` or
   `agent` hook presented as enforcement.
 - Functional claims checked against the files at `--depth deep`.
+
+Not a skill? `readiness-audit.py <file or folder> --instructions` runs only the
+model-fit checks (phrases, emphasis, bare "never") on any Markdown that instructs
+a model: an agent file, a CLAUDE.md. It is opt-in; the auditor never looks for
+those files by itself.
 
 ## skill-security-auditor
 

@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from .audit import audit_target, result_to_dict
 from .files import discover_targets, plugin_root
+from .instructions import audit_instructions
 from .model import VALID_PROFILES, VERSION
 from .report import print_markdown
 
@@ -67,6 +68,15 @@ def parse_arguments() -> argparse.Namespace:
         help="Attest that semantic instruction and trigger reviews have been completed",
     )
 
+    parser.add_argument(
+        "--instructions",
+        action="store_true",
+        help=(
+            "Treat path as any Markdown file or folder that instructs a model (an agent file, "
+            "a CLAUDE.md): only the model-fit checks run, in the claude profile unless --model says otherwise"
+        ),
+    )
+
     return parser.parse_args()
 
 
@@ -85,6 +95,20 @@ def main() -> int:
     )
 
     requested_path = Path(arguments.path)
+
+    if arguments.instructions:
+        found = audit_instructions(requested_path, arguments.model or "claude")
+        if output_format == "json":
+            print(json.dumps({
+                "auditor": "skill-readiness-auditor", "mode": "instructions",
+                "files": {str(p): [f.__dict__ for f in fs] for p, fs in found.items()},
+            }, ensure_ascii=False, indent=2))
+        else:
+            for file, fs in found.items():
+                print(f"## {file}: {len(fs)} finding(s)")
+                for f in fs:
+                    print(f"- [{f.severity}] {f.title} ({f.location}): {f.evidence} Fix: {f.fix}")
+        return 1 if any(f.severity in {"Blocker", "Major"} for fs in found.values() for f in fs) else 0
 
     try:
         targets, target_root = discover_targets(
