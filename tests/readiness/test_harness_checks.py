@@ -116,6 +116,15 @@ class HarnessChecks(unittest.TestCase):
         findings = self.audit("loaded", skill("loaded", body))
         self.assertFalse(self.titled(findings, "Instruction conflicts with the claude profile"))
 
+    def test_instructions_mode_reads_any_markdown_file(self) -> None:
+        agent = self.root / "agent.md"
+        agent.write_text("---\nname: x\n---\nRead CLAUDE.md first.\nNever commit.\n", encoding="utf-8")
+        done = subprocess.run([sys.executable, str(AUDITOR), str(agent), "--instructions", "--json"],
+                              capture_output=True, text=True, encoding="utf-8", check=False)
+        found = json.loads(done.stdout)["files"][str(agent)]
+        self.assertEqual(sorted(f["title"] for f in found),
+                         ["Absolute 'never' without scope or reason", "Instruction conflicts with the claude profile"])
+
     def test_a_fresh_reviewer_is_not_over_verification(self) -> None:
         findings = self.audit("review", skill("review", "Use a subagent to review the diff against SPEC.md.\n"))
         self.assertFalse(self.titled(findings, "Instruction conflicts with the claude profile"))

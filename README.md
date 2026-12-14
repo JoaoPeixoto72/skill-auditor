@@ -52,6 +52,11 @@ One concern per owner, and each verdict comes from its own evidence.
   `agent` hook presented as enforcement.
 - Functional claims checked against the files at `--depth deep`.
 
+Not a skill? `readiness-audit.py <file or folder> --instructions` runs only the
+model-fit checks (phrases, emphasis, bare "never") on any Markdown that instructs
+a model: an agent file, a CLAUDE.md. It is opt-in; the auditor never looks for
+those files by itself.
+
 ## skill-security-auditor
 
 *Is the skill safe to install, keep enabled, or enrol?*
